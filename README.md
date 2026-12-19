@@ -118,6 +118,8 @@ eval "$(./tools/tabos activate-idf)"
 ```
 
 The build rejects other ESP-IDF versions until they have been validated deliberately.
+Tab5 commands use the committed component lockfile and skip ESP-IDF's optional
+check for newer component versions by default.
 
 ## Optional Configuration
 

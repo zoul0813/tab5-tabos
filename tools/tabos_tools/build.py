@@ -37,6 +37,9 @@ def host_build(target: str, configuration: str) -> None:
 
 def tab5_command(configuration: str, action: str) -> None:
     environment = idf_environment()
+    # Probing unlocked component versions can require Kconfig symbols absent
+    # from the locked ESP-Hosted version, even when no update is requested.
+    environment.setdefault("IDF_COMPONENT_CHECK_NEW_VERSION", "0")
     idf = shutil.which("idf.py", path=environment.get("PATH"))
     if idf is None:
         fail("idf.py missing after ESP-IDF activation; run './tools/tabos setup'")
