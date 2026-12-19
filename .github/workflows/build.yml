@@ -172,9 +172,42 @@ jobs:
           mkdir -p "$package_directory/sdcard"
           cp -a "$rootfs_directory/rootfs/T/." "$package_directory/sdcard/"
           tar -C "$package_directory" -czf "$PWD/dist/tabos-tab5-release.tar.gz" .
+          clean_directory="$(mktemp -d)"
+          tar -C "$clean_directory" -xzf dist/tabos-tab5-release.tar.gz
+          test -s "$clean_directory/flash_args"
+          diff -r "$rootfs_directory/rootfs/T" "$clean_directory/sdcard"
       - name: Upload Tab5 firmware
         if: matrix.configuration == 'release'
         uses: actions/upload-artifact@v7
         with:
           path: dist/tabos-tab5-release.tar.gz
           archive: false
+
+  prerelease:
+    name: Publish TabOS pre-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [macos, linux, tab5, doom]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tabos-*.tar.gz
+          merge-multiple: true
+          path: dist
+      - name: Publish tested packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "preview-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "TabOS preview $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" \
+            --notes "See the [installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/installation.md). No build required.
+
+          * **M5Stack Tab5** — Download tabos-tab5-release.tar.gz. Copy the contents of sdcard/ to the TF card root and flash the matching firmware.
+          * **Apple Silicon Mac** — Extract tabos-macos-arm64.tar.gz and run ./run.sh inside the extracted folder.
+          * **Linux x86-64** — Extract tabos-linux-x64.tar.gz and run ./run.sh inside the extracted folder." \
+            dist/tabos-macos-arm64.tar.gz \
+            dist/tabos-linux-x64.tar.gz \
+            dist/tabos-tab5-release.tar.gz

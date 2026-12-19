@@ -2,45 +2,58 @@
 
 TabOS is a Zeal OS-inspired, keyboard-first operating environment for the M5Stack Tab5 and Tab5 Keyboard. It runs on ESP-IDF and FreeRTOS while presenting applications with a small TabOS-owned API.
 
-This repository currently contains a buildable scaffold with terminal, foreground console, keyboard input, application lifecycle, experimental ELF loading, and an initial POSIX-style filesystem API. Most hardware services and the final executable ABI are not yet implemented or frozen.
+## Get started
 
-Project identity, version, window title, preference names, target display names, and log tags are centralized in `config/Identity.cmake`. CMake generates a private C header from these values for every platform build.
+[Download a TabOS pre-release](https://github.com/zoul0813/tab5-tabos/releases)
+and open **Assets**. Choose one of the packages below. Each includes the shell
+and default applications, ready to run without compiling anything.
 
-Project documentation starts in [`docs/`](docs/README.md). See the [directory structure guide](docs/directory-structure.md) for repository layout and ownership boundaries.
+| I want to… | Download | Next step |
+| --- | --- | --- |
+| Try TabOS on an Apple Silicon Mac | `tabos-macos-arm64.tar.gz` | [Extract and run the simulator](docs/installation.md#macos) |
+| Try TabOS on Linux x86-64 | `tabos-linux-x64.tar.gz` | [Extract and run the simulator](docs/installation.md#linux) |
+| Install TabOS on an M5Stack Tab5 | `tabos-tab5-release.tar.gz` | [Prepare the TF card and flash the firmware](docs/installation.md#install-on-a-tab5) |
 
-## First Run on Tab5 Hardware
+**Tab5 needs a TF (microSD) card.** The shell lives on the card. Copy the
+**contents** of `sdcard/` to the card root so it contains `bin/shell`, then
+flash the firmware from the same download over USB-C.
 
-Default configuration starts `T:/bin/shell`; running the interactive configurator is
-not required. For a new Tab5 checkout:
+There is no native Windows or Intel Mac simulator package.
+See the [installation and troubleshooting guide](docs/installation.md)
+or browse [all documentation](docs/README.md).
+
+## Build from source
+
+For development, install Git and Python 3, then run these commands in a terminal.
+Setup uses Homebrew on macOS or apt on supported Linux systems. It installs
+ESP-IDF because even the simulator runs applications compiled for RISC-V.
 
 ```sh
+git clone https://github.com/zoul0813/tab5-tabos.git
+cd tab5-tabos
 ./tools/tabos setup
+./apps/build.sh
+```
+
+Choose the command for your computer. It builds and starts the simulator.
+
+```sh
+./tools/tabos macos debug run  # macOS
+./tools/tabos linux debug run  # Linux
+```
+
+For hardware, copy the contents of `.local/rootfs/T/` to the
+[TF card root](docs/installation.md#prepare-the-tf-card), insert the card,
+connect the Tab5 USB-C programming port and run the following from the repository root.
+Flashing replaces the existing firmware.
+
+```sh
 ./tools/tabos tab5 build
 ./tools/tabos tab5 flash
 ```
 
-After flashing, enter MSC mode: hold the Tab5 Keyboard `Del` key while resetting
-the Tab5. Keep `Del` held until the `TAB5` volume mounts, then run:
-
-```sh
-./apps/build.sh --msc
-```
-
-After the MSC copy finishes and the device restarts, TabOS launches the shell from
-`T:/bin/shell`.
-
-## First Run with the macOS Host Simulator
-
-For the macOS host simulator, no flash or MSC reset is needed:
-
-```sh
-./tools/tabos setup
-./apps/build.sh
-./tools/tabos macos debug run
-```
-
-The application build installs the shell and other default applications under the
-host root filesystem before the simulator starts.
+For later app updates on macOS, see [USB storage mode](docs/installation.md#update-tabos).
+The default startup app is `T:/bin/shell`. No configuration step is required.
 
 ## Targets
 
@@ -187,19 +200,27 @@ The script defaults to `debug` and automatically selects the serial port when ex
 
 Ordinary Tab5 builds never flash hardware.
 
-## Download CI Artifacts
+## Development packages
 
-Each successful GitHub Actions run publishes release packages from its release jobs:
+The [build workflow](https://github.com/zoul0813/tab5-tabos/actions/workflows/build.yml)
+packages both simulators and the Tab5 firmware with the same default applications.
+For a branch or pull request, download the matching artifact from a successful run
+while signed in to GitHub. Follow the [installation guide](docs/installation.md)
+with that archive. Only use builds from sources you trust.
 
-- `tabos-macos-arm64.tar.gz`: macOS Apple Silicon host with bundled SDL3 and OpenSSL runtime libraries. Run `./run.sh` after extracting it. The launcher removes quarantine attributes from the extracted package before starting TabOS.
-- `tabos-linux-x64.tar.gz`: Linux x86-64 host and bundled SDL3 library. Run `./run.sh` after extracting it. The launcher configures the bundled SDL3 library path before starting TabOS.
-- `tabos-tab5-release.tar.gz`: Tab5 application, bootloader, partition table, ESP-IDF flash metadata, and an `sdcard/` directory containing the maintained applications. Copy the contents of `sdcard/` to the root of the Tab5 TF/microSD card.
-
-Open the latest successful `build` workflow run on GitHub to download its artifacts. These are development snapshots, not signed GitHub Releases. macOS may require explicit approval before opening the ad-hoc-signed host binary downloaded from the internet.
+After all build and test jobs pass on a push to `main`, the workflow publishes
+the three archives as a [GitHub pre-release](https://github.com/zoul0813/tab5-tabos/releases)
+tagged `preview-<run number>-<attempt>` at the tested commit.
+The intermediate `host-rootfs.tar.gz` stays in Actions.
 
 ## Architecture Boundaries
 
-- Portable TabOS code lives in subsystem directories such as `kernel/`, `fs/`, and `graphics/`; bundled applications, including the future shell, live under `apps/`.
+See the [directory structure guide](docs/directory-structure.md) for repository layout and ownership.
+Project identity, version, window title, preference names, target display names,
+and log tags live in `config/Identity.cmake`. CMake generates a private C header
+from these values for every platform build.
+
+- Portable TabOS code lives in subsystem directories such as `kernel/`, `fs/`, and `graphics/`; bundled applications, including the shell, live under `apps/`.
 - SDL3 stays inside `platform/host/`.
 - ESP-IDF and FreeRTOS stay inside `platform/esp32p4/` and `targets/tab5/`.
 - Application-facing headers belong in `sdk/include/tabos/`.
