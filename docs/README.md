@@ -4,7 +4,7 @@ This directory contains user and contributor documentation for TabOS.
 
 ## Getting started
 
-- [Install TabOS or run the simulator](installation.md) with prebuilt downloads, TF card instructions, flashing steps, updates and troubleshooting.
+- [Install TabOS or run the simulator](installation.md) using the shared TF card download and a matching simulator or firmware package. Includes flashing, updates and troubleshooting.
 - [Build from source](../README.md#build-from-source) for development.
 
 ## Guides

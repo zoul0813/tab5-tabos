@@ -4,9 +4,11 @@ TabOS is a Zeal OS-inspired, keyboard-first operating environment for the M5Stac
 
 ## Get started
 
-[Download a TabOS pre-release](https://github.com/zoul0813/tab5-tabos/releases)
-and open **Assets**. Choose one of the packages below. Each includes the shell
-and default applications, ready to run without compiling anything.
+Open [TabOS Releases](https://github.com/zoul0813/tab5-tabos/releases) and
+download **two files from the same pre-release** under **Assets**.
+
+1. **`tabos-tfcard.tar.gz`** contains the shell, apps and data for every device.
+2. Choose **one** simulator or firmware package below. No build is required.
 
 | I want to… | Download | Next step |
 | --- | --- | --- |
@@ -14,9 +16,10 @@ and default applications, ready to run without compiling anything.
 | Try TabOS on Linux x86-64 | `tabos-linux-x64.tar.gz` | [Extract and run the simulator](docs/installation.md#linux) |
 | Install TabOS on an M5Stack Tab5 | `tabos-tab5-release.tar.gz` | [Prepare the TF card and flash the firmware](docs/installation.md#install-on-a-tab5) |
 
-**Tab5 needs a TF (microSD) card.** The shell lives on the card. Copy the
-**contents** of `sdcard/` to the card root so it contains `bin/shell`, then
-flash the firmware from the same download over USB-C.
+Extract the TF card archive into **`rootfs/T/` inside the simulator folder**
+or copy its contents to the **root of a FAT32 microSD card** for Tab5.
+The shell must end up at `rootfs/T/bin/shell` in the simulator or `bin/shell`
+on the physical card. Only the Tab5 needs a physical card.
 
 There is no native Windows or Intel Mac simulator package.
 See the [installation and troubleshooting guide](docs/installation.md)
@@ -205,15 +208,14 @@ Ordinary Tab5 builds never flash hardware.
 ## Development packages
 
 The [build workflow](https://github.com/zoul0813/tab5-tabos/actions/workflows/build.yml)
-packages both simulators and the Tab5 firmware with the same default applications.
-For a branch or pull request, download the matching artifact from a successful run
+packages the TF card contents, both simulators and the Tab5 firmware separately.
+For a branch or pull request, download the TF card and platform artifacts from the same successful run
 while signed in to GitHub. Follow the [installation guide](docs/installation.md)
-with that archive. Only use builds from sources you trust.
+with those two archives. Only use builds from sources you trust.
 
 After all build and test jobs pass on a push to `main`, the workflow publishes
-the three archives as a [GitHub pre-release](https://github.com/zoul0813/tab5-tabos/releases)
+the four archives as a [GitHub pre-release](https://github.com/zoul0813/tab5-tabos/releases)
 tagged `preview-<run number>-<attempt>` at the tested commit.
-The intermediate `host-rootfs.tar.gz` stays in Actions.
 
 ## Architecture Boundaries
 

@@ -1,33 +1,45 @@
 # Install TabOS or try the simulator
 
 Open [TabOS Releases](https://github.com/zoul0813/tab5-tabos/releases) and expand
-**Assets** on the newest pre-release. Pick the file for your device below.
+**Assets** on the newest pre-release. Download **two files from that release**.
+
+1. **`tabos-tfcard.tar.gz`** is required for every installation. It contains
+   the shell, applications, examples and licenses. Download it once if you're
+   trying multiple devices.
+2. Pick your platform below and download its package too.
+
+| Platform | Second download | Where the TF card files go |
+| --- | --- | --- |
+| [Apple Silicon Mac](#macos) | `tabos-macos-arm64.tar.gz` | `tabos-macos-arm64/rootfs/T/` |
+| [Linux x86-64](#linux) | `tabos-linux-x64.tar.gz` | `tabos-linux-x64/rootfs/T/` |
+| [M5Stack Tab5](#install-on-a-tab5) | `tabos-tab5-release.tar.gz` | Top level of the physical microSD card |
+
 Skip GitHub's **Source code** downloads unless you want to
-[build from source](../README.md#build-from-source).
-
-- [Apple Silicon Mac](#macos) or [Linux x86-64](#linux) — run TabOS in a window.
-- [M5Stack Tab5](#install-on-a-tab5) — copy the apps to a TF card and flash the firmware.
-
-All three packages include the default apps. You can skip Git, ESP-IDF, and
-`./tools/tabos setup`. These are development builds. Back up any files you want
-to keep before updating.
+[build from source](../README.md#build-from-source). These instructions assume
+both archives are in `~/Downloads`. Use a fresh folder for each pre-release
+and back up personal files before updating.
 
 ## Try the simulator
 
-No Tab5 or card is needed. The simulator runs the same apps as the Tab5, but
+The simulator uses a folder as its TF card. No physical card is needed.
+If your browser already extracted the downloads, create `rootfs/T/` beside
+`run.sh` and copy `bin/`, `data/` and `share/` into `T/`. Then open a terminal
+in the simulator folder and run `./run.sh`.
+
+The simulator runs the same apps as the Tab5, but
 some hardware features are unavailable. There are no native Windows, Intel Mac,
 or Linux ARM simulator packages.
 
 ### macOS
 
-Download **tabos-macos-arm64.tar.gz** on an Apple Silicon Mac. Open Terminal
-and run the following if you saved the archive in Downloads. If your browser
-already extracted the folder, skip the `tar` command.
+In Terminal, extract both archives and start the simulator.
 
 ```sh
 cd ~/Downloads
 tar -xzf tabos-macos-arm64.tar.gz
 cd tabos-macos-arm64
+mkdir -p rootfs/T
+tar -C rootfs/T -xzf ../tabos-tfcard.tar.gz
 ./run.sh
 ```
 
@@ -36,18 +48,19 @@ Only run it on a download you trust. The app is ad hoc signed.
 
 ### Linux
 
-Download **tabos-linux-x64.tar.gz** on an x86-64 desktop. CI builds and tests
-the package on Ubuntu 26.04. In a terminal, run these commands.
+CI builds and tests the package on Ubuntu 26.04. In a terminal, run these commands.
 
 ```sh
 cd ~/Downloads
 tar -xzf tabos-linux-x64.tar.gz
 cd tabos-linux-x64
+mkdir -p rootfs/T
+tar -C rootfs/T -xzf ../tabos-tfcard.tar.gz
 ./run.sh
 ```
 
 On either system, keep the extracted folder together in a writable location.
-The launcher uses the bundled libraries and `rootfs/T/` as the TabOS drive.
+Verify that `rootfs/T/bin/shell` exists. The launcher maps `rootfs/T/` to `T:/`.
 [Check that the shell starts](#check-your-installation).
 
 ## Install on a Tab5
@@ -57,24 +70,28 @@ and a USB-C **data** cable. The steps below use a macOS or Linux terminal.
 **Flashing replaces the firmware on the Tab5.** Save any existing data and
 make sure you have a way to restore your previous firmware before proceeding.
 
-Download **tabos-tab5-release.tar.gz**. Extract it into a new folder.
+Extract the firmware and TF card files into separate folders.
 Keep this terminal open for flashing.
 
 ```sh
 cd ~/Downloads
 mkdir tabos-install
 cd tabos-install
-tar -xzf ../tabos-tab5-release.tar.gz
+mkdir tfcard firmware
+tar -C tfcard -xzf ../tabos-tfcard.tar.gz
+tar -C firmware -xzf ../tabos-tab5-release.tar.gz
+cd firmware
 ```
 
 ### Prepare the TF card
 
 1. Put the card in your computer's reader. Use a FAT32 card. If you need to
    format it, back it up first. Formatting erases the card.
-2. Open the extracted `sdcard` folder. Copy **everything inside it** to the
-   top level of the card. Leave the firmware files on your computer.
+2. Open `Downloads/tabos-install/tfcard/` in your file manager. Copy
+   **`bin/`, `data/` and `share/`** directly to the top level of the card.
+   Leave the `firmware/` folder and the compressed archives on your computer.
 3. Check the card layout below. In particular, `bin/shell` must be directly
-   under the card root. A path like `sdcard/bin/shell` will prevent startup.
+   under the card root. A path like `tfcard/bin/shell` will prevent startup.
 4. Safely eject the card, insert it into the powered-off Tab5 and attach the keyboard.
 
 ```text
@@ -140,10 +157,10 @@ the [8-ball game](pool.md). Press **Q** to quit.
 
 ## Update TabOS
 
-Use firmware and apps from the **same pre-release**. The application interface
+Download the TF card archive and platform package from the **same pre-release**. The application interface
 can change between builds.
 
-- **Simulator** — extract to a fresh folder. Copy your personal files from
+- **Simulator** — repeat both extraction steps in a fresh folder. Copy your personal files from
   the old `rootfs/T/` as needed. Keep the new binaries and libraries.
 - **Tab5** — back up the card, repeat the card and flash steps, and replace
   the bundled files. Preserve personal files such as those under `user/`.
@@ -161,7 +178,8 @@ can change between builds.
 | Symptom | What to check |
 | --- | --- |
 | No `run.sh` | Check the download name and open the extracted simulator folder. GitHub source archives need a build. |
-| Simulator exits immediately | Run `./run.sh` in a terminal to see the error. Check the CPU architecture and keep `rootfs/` beside the launcher. For Linux library version errors, try Ubuntu 26.04. |
+| Shell missing on either platform | Extract `tabos-tfcard.tar.gz` as well as the platform download. Check for an extra folder between `T:/` and `bin/`. |
+| Simulator exits immediately | Run `./run.sh` in a terminal to see the error. Check the CPU architecture and check for `rootfs/T/bin/shell` beside the launcher. For Linux library version errors, try Ubuntu 26.04. |
 | No serial port | Use a data cable on Tab5 USB-C. Check power and try a direct computer port. On Linux, check your user's serial device permissions. |
 | esptool cannot connect | Confirm the port, close other serial tools and retry at `--baud 115200`. |
 | Missing `flash_args` or a binary | Run the flash command from the extracted folder with `flash_args`, `TabOS.bin`, `bootloader/` and `partition_table/` together. |

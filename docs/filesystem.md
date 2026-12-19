@@ -76,10 +76,11 @@ The adapter rejects symbolic-link traversal so a TabOS path cannot escape the
 configured root. This storage is persistent between host runs. Automated tests
 instead create isolated temporary roots.
 
-Packaged host builds include a writable root filesystem beside `tabos_host`; their
-`run.sh` launcher selects it automatically. Set the `TABOS_HOST_ROOTFS` environment
-variable to an explicit user-data directory before invoking the launcher to keep
-writable files outside the extracted package.
+The packaged simulator's `run.sh` selects `rootfs/` beside `tabos_host`.
+[Extract the separate TF card archive](installation.md#try-the-simulator)
+into `rootfs/T/` before starting it. For external storage, set
+`TABOS_HOST_ROOTFS` to a writable directory and extract the same files into
+its `T/` subdirectory. The launcher expects the parent of `T/`.
 
 ## Tab5 Storage
 
